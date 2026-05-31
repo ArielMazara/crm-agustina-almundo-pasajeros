@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Pasajero - CRM Almundo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; }
+        .header-blue { background-color: #004b93; color: white; padding: 20px 0; text-align: center; border-bottom: 5px solid #ffc107; }
+        .card-custom { border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: none; margin-bottom: 30px; }
+        .seccion-agente { background-color: #f8f9fa; border-radius: 10px; border: 1px solid #e9ecef; }
+    </style>
+</head>
+<body onload="verificarMenoresAlCargar()">
+
+    <div class="header-blue mb-4 position-relative">
+        <a href="/logout" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-3 fw-bold">🚪 Cerrar Sesión</a>
+        <h2>✏️ Editar Pasajero</h2>
+        <p class="mb-0">Actualizando datos de {{ pasajero[1] }} {{ pasajero[2] }}</p>
+    </div>
+
+    <div class="container">
+        <div class="card card-custom p-4">
+            <form action="/actualizar/{{ pasajero[0] }}" method="POST">
+                
+                <!-- CABECERA DEL AGENTE -->
+                <div class="seccion-agente p-3 mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-primary fw-bold mb-1">🧑‍💼 Agente de Viaje Operando</label>
+                            <input type="text" name="agente" class="form-control border-primary" value="{{ pasajero[11] }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-primary fw-bold mb-1">🏢 Sucursal</label>
+                            <select name="sucursal" class="form-select border-primary">
+                                <option value="Tunuyán" {% if pasajero[12] == 'Tunuyán' %}selected{% endif %}>Tunuyán</option>
+                                <option value="Mendoza Plaza Shopping" {% if pasajero[12] == 'Mendoza Plaza Shopping' %}selected{% endif %}>Mendoza Plaza Shopping</option>
+                                <option value="Palmares Open Mall" {% if pasajero[12] == 'Palmares Open Mall' %}selected{% endif %}>Palmares Open Mall</option>
+                                <option value="San Rafael" {% if pasajero[12] == 'San Rafael' %}selected{% endif %}>San Rafael</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fila 1: Datos del Pasajero -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Nombre del Pasajero</label>
+                        <input type="text" name="nombre" class="form-control" value="{{ pasajero[1] }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Apellido</label>
+                        <input type="text" name="apellido" class="form-control" value="{{ pasajero[2] }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Teléfono</label>
+                        <input type="text" name="telefono" class="form-control" value="{{ pasajero[3] }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Email</label>
+                        <input type="email" name="email" class="form-control" value="{{ pasajero[4] }}">
+                    </div>
+                </div>
+
+                <!-- Fila 2: Consulta y Viajeros -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5">
+                        <label class="form-label text-muted">Detalle de la consulta / Destino</label>
+                        <input type="text" name="consulta" class="form-control" value="{{ pasajero[5] }}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label text-muted">Mayores</label>
+                        <input type="number" name="mayores" class="form-control" value="{{ pasajero[14] }}" min="1" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label text-muted">Menores</label>
+                        <input type="number" name="menores" id="inputMenores" class="form-control" value="{{ pasajero[15] }}" min="0" onchange="verificarMenores()">
+                    </div>
+                    <div class="col-md-3" id="divEdades" style="display: none;">
+                        <label class="form-label text-primary">Edades (separadas por coma)</label>
+                        <input type="text" name="edades_menores" class="form-control border-primary" value="{{ pasajero[16] }}">
+                    </div>
+                </div>
+
+                <!-- Fila 3: Presupuesto y Fechas alineadas -->
+                <div class="row g-3 mb-4 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Tipo de Moneda</label>
+                        <select name="moneda" class="form-select">
+                            <option value="ARS" {% if pasajero[13] == 'ARS' %}selected{% endif %}>Pesos (Nacional)</option>
+                            <option value="USD" {% if pasajero[13] == 'USD' %}selected{% endif %}>Dólares (Intl.)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Presupuesto Estimado</label>
+                        <input type="number" step="0.01" name="presupuesto" class="form-control" value="{{ pasajero[9] }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Fecha de Visita a Agencia</label>
+                        <input type="date" name="fecha_visita" class="form-control" value="{{ pasajero[10] }}">
+                    </div>
+                </div>
+
+                <hr class="text-muted mb-4">
+
+                <!-- Fila 4: Seguimiento -->
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Origen del Lead</label>
+                        <select name="origen" class="form-select">
+                            <option value="WhatsApp" {% if pasajero[7] == 'WhatsApp' %}selected{% endif %}>WhatsApp</option>
+                            <option value="Instagram" {% if pasajero[7] == 'Instagram' %}selected{% endif %}>Instagram</option>
+                            <option value="Presencial" {% if pasajero[7] == 'Presencial' %}selected{% endif %}>Presencial (Agencia)</option>
+                            <option value="Web" {% if pasajero[7] == 'Web' %}selected{% endif %}>Web</option>
+                            <option value="Referido" {% if pasajero[7] == 'Referido' %}selected{% endif %}>Referido</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Estado Actual</label>
+                        <select name="estado" class="form-select">
+                            <option value="Nuevo" {% if pasajero[6] == 'Nuevo' %}selected{% endif %}>Nuevo</option>
+                            <option value="Presupuestado" {% if pasajero[6] == 'Presupuestado' %}selected{% endif %}>Presupuestado</option>
+                            <option value="Respondió" {% if pasajero[6] == 'Respondió' %}selected{% endif %}>Respondió</option>
+                            <option value="Ganado" {% if pasajero[6] == 'Ganado' %}selected{% endif %}>Cerrado - Ganado</option>
+                            <option value="Perdido" {% if pasajero[6] == 'Perdido' %}selected{% endif %}>Cerrado - Perdido</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Próximo Contacto</label>
+                        <input type="date" name="fecha_proximo_contacto" class="form-control" value="{{ pasajero[8] }}">
+                    </div>
+                    <div class="col-md-3 ms-auto d-flex align-items-end gap-2 text-end">
+                        <a href="/" class="btn btn-secondary w-50" style="height: 38px;">Cancelar</a>
+                        <button type="submit" class="btn btn-success w-50" style="height: 38px;">Actualizar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function verificarMenores() {
+            var cantidad = document.getElementById('inputMenores').value;
+            var divEdades = document.getElementById('divEdades');
+            if(cantidad > 0) {
+                divEdades.style.display = 'block';
+            } else {
+                divEdades.style.display = 'none';
+                divEdades.querySelector('input').value = '';
+            }
+        }
+        function verificarMenoresAlCargar() {
+            verificarMenores();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Almundo - Seguimiento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; }
+        .header-blue { background-color: #004b93; color: white; padding: 20px 0; text-align: center; border-bottom: 5px solid #ffc107; }
+        .card-custom { border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: none; margin-bottom: 30px; }
+        .alarma-activa { background-color: #ffeaea; border-left: 4px solid #dc3545; }
+        .seccion-agente { background-color: #f8f9fa; border-radius: 10px; border: 1px solid #e9ecef; }
+    </style>
+</head>
+<body>
+
+    <div class="header-blue mb-4 position-relative">
+        <a href="/logout" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-3 fw-bold">🚪 Cerrar Sesión</a>
+        <h2>✈️ Seguimiento de Pasajeros</h2>
+        <p class="mb-0">Gestión interna de ventas</p>
+    </div>
+
+    <div class="container">
+        <div class="card card-custom p-4">
+            <h4 class="mb-4">📝 Cargar nueva consulta</h4>
+            <form action="/agregar" method="POST">
+                
+                <!-- CABECERA DEL AGENTE -->
+                <div class="seccion-agente p-3 mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-primary fw-bold mb-1">🧑‍💼 Agente de Viaje Operando</label>
+                            <input type="text" name="agente" class="form-control border-primary" value="Agustina Zuniga">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-primary fw-bold mb-1">🏢 Sucursal</label>
+                            <select name="sucursal" class="form-select border-primary">
+                                <option value="Tunuyán">Tunuyán</option>
+                                <option value="Mendoza Plaza Shopping">Mendoza Plaza Shopping</option>
+                                <option value="Palmares Open Mall">Palmares Open Mall</option>
+                                <option value="San Rafael">San Rafael</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fila 1: Datos del Pasajero -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Nombre del Pasajero</label>
+                        <input type="text" name="nombre" class="form-control" placeholder="Nombre" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Apellido</label>
+                        <input type="text" name="apellido" class="form-control" placeholder="Apellido" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Teléfono</label>
+                        <input type="text" name="telefono" class="form-control" placeholder="Ej: 2622..." required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="correo@ejemplo.com">
+                    </div>
+                </div>
+
+                <!-- Fila 2: Consulta y Viajeros -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5">
+                        <label class="form-label text-muted">Detalle de la consulta / Destino</label>
+                        <input type="text" name="consulta" class="form-control" placeholder="Ej: Paquete a Cancún 7 noches..." required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label text-muted">Mayores</label>
+                        <input type="number" name="mayores" class="form-control" value="1" min="1" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label text-muted">Menores</label>
+                        <input type="number" name="menores" id="inputMenores" class="form-control" value="0" min="0" onchange="verificarMenores()">
+                    </div>
+                    <div class="col-md-3" id="divEdades" style="display: none;">
+                        <label class="form-label text-primary">Edades (separadas por coma)</label>
+                        <input type="text" name="edades_menores" class="form-control border-primary" placeholder="Ej: 4, 8, 12">
+                    </div>
+                </div>
+
+                <!-- Fila 3: Presupuesto y Fechas perfectamente alineadas -->
+                <div class="row g-3 mb-4 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Tipo de Moneda</label>
+                        <select name="moneda" class="form-select">
+                            <option value="ARS">Pesos (Nacional)</option>
+                            <option value="USD">Dólares (Intl.)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Presupuesto Estimado</label>
+                        <input type="number" step="0.01" name="presupuesto" class="form-control" placeholder="0.00">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Fecha de Visita a Agencia</label>
+                        <input type="date" name="fecha_visita" class="form-control">
+                    </div>
+                </div>
+
+                <hr class="text-muted mb-4">
+
+                <!-- Fila 4: Seguimiento -->
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Origen del Lead</label>
+                        <select name="origen" class="form-select">
+                            <option value="WhatsApp">WhatsApp</option>
+                            <option value="Instagram">Instagram</option>
+                            <option value="Presencial">Presencial</option>
+                            <option value="Web">Web</option>
+                            <option value="Referido">Referido</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Estado Actual</label>
+                        <select name="estado" class="form-select">
+                            <option value="Nuevo">Nuevo</option>
+                            <option value="Presupuestado">Presupuestado</option>
+                            <option value="Respondió">Respondió</option>
+                            <option value="Ganado">Cerrado - Ganado</option>
+                            <option value="Perdido">Cerrado - Perdido</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Próximo Contacto</label>
+                        <input type="date" name="fecha_proximo_contacto" class="form-control">
+                    </div>
+                    <div class="col-md-3 text-end d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100" style="background-color: #004b93; height: 38px;">Guardar Pasajero</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card card-custom p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="mb-0">📋 Mi Cartera de Pasajeros</h4>
+                <form method="GET" action="/" class="d-flex align-items-center gap-2">
+                    <label class="fw-bold text-muted mb-0">Filtrar:</label>
+                    <select name="estado" class="form-select w-auto" onchange="this.form.submit()">
+                        <option value="Todos" {% if estado_actual == 'Todos' %}selected{% endif %}>Todos</option>
+                        <option value="Nuevo" {% if estado_actual == 'Nuevo' %}selected{% endif %}>Nuevo</option>
+                        <option value="Presupuestado" {% if estado_actual == 'Presupuestado' %}selected{% endif %}>Presupuestado</option>
+                        <option value="Respondió" {% if estado_actual == 'Respondió' %}selected{% endif %}>Respondió</option>
+                        <option value="Ganado" {% if estado_actual == 'Ganado' %}selected{% endif %}>Cerrado - Ganado</option>
+                        <option value="Perdido" {% if estado_actual == 'Perdido' %}selected{% endif %}>Cerrado - Perdido</option>
+                    </select>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle" style="font-size: 0.9rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th>PASAJERO</th>
+                            <th>AGENTE / SUCURSAL</th>
+                            <th>CONSULTA / VIAJEROS</th>
+                            <th>PRESUPUESTO</th>
+                            <th>SEGUIMIENTO</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pasajero in pasajeros %}
+                        <tr class="{% if pasajero[8] and pasajero[8] <= hoy and pasajero[6] not in ['Ganado', 'Perdido'] %}alarma-activa{% endif %}">
+                            <td>
+                                <strong>{{ pasajero[1] }} {{ pasajero[2] }}</strong><br>
+                                <small>📞 {{ pasajero[3] }}</small>
+                            </td>
+                            <td>
+                                🧑‍💼 {{ pasajero[11] if pasajero[11] else 'Sin asignar' }}<br>
+                                📍 <small class="text-muted">{{ pasajero[12] }}</small>
+                            </td>
+                            <td>
+                                {{ pasajero[5] }}<br>
+                                <small class="text-muted">
+                                    🧑 May: {{ pasajero[14] }} | 🧒 Men: {{ pasajero[15] }} 
+                                    {% if pasajero[15] > 0 and pasajero[16] %} (Edades: {{ pasajero[16] }}) {% endif %}
+                                </small>
+                            </td>
+                            <td>
+                                <strong class="text-success">
+                                    {{ 'U$D' if pasajero[13] == 'USD' else '$' }} 
+                                    {{ "{:,.2f}".format(pasajero[9]) if pasajero[9] else "0.00" }}
+                                </strong>
+                            </td>
+                            <td>
+                                <small>
+                                    📅 Próx.: <strong>{{ pasajero[8] if pasajero[8] else '-' }}</strong>
+                                </small>
+                                {% if pasajero[8] and pasajero[8] <= hoy and pasajero[6] not in ['Ganado', 'Perdido'] %}
+                                    <br><span class="badge bg-danger mt-1">⚠️ REQUIERE CONTACTO</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if pasajero[6] == 'Nuevo' %}
+                                    <span class="badge bg-primary">{{ pasajero[6] }}</span>
+                                {% elif pasajero[6] == 'Presupuestado' %}
+                                    <span class="badge bg-warning text-dark">{{ pasajero[6] }}</span>
+                                {% elif pasajero[6] == 'Respondió' %}
+                                    <span class="badge bg-info">{{ pasajero[6] }}</span>
+                                {% elif pasajero[6] == 'Ganado' %}
+                                    <span class="badge bg-success">{{ pasajero[6] }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ pasajero[6] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/editar/{{ pasajero[0] }}" class="btn btn-sm btn-warning text-dark">✏️ Editar</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No hay pasajeros cargados todavía.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function verificarMenores() {
+            var cantidad = document.getElementById('inputMenores').value;
+            var divEdades = document.getElementById('divEdades');
+            if(cantidad > 0) {
+                divEdades.style.display = 'block';
+            } else {
+                divEdades.style.display = 'none';
+                divEdades.querySelector('input').value = ''; 
+            }
+        }
+    </script>
+</body>
+</html>
